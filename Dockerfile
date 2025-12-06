@@ -24,6 +24,29 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         postgresql-17 postgresql-contrib-17 timescaledb-2-postgresql-17 \
         && rm -rf /var/lib/apt/lists/*
 
+# ----------------------------------------------------
+# Force recreate postgres user/group with custom UID/GID
+# ----------------------------------------------------
+ARG POSTGRES_UID=1112
+ARG POSTGRES_GID=1112
+
+# Remove existing postgres user/group if they already exist
+RUN if getent passwd postgres >/dev/null 2>&1; then \
+        userdel -r postgres || true; \
+    fi && \
+    if getent group postgres >/dev/null 2>&1; then \
+        groupdel postgres || true; \
+    fi
+
+# Recreate postgres group
+RUN groupadd -g $POSTGRES_GID postgres
+
+# Recreate postgres user
+RUN useradd -u $POSTGRES_UID -g $POSTGRES_GID -m -s /bin/bash postgres
+
+RUN mkdir -p /var/run/postgresql && \
+    chown -R $POSTGRES_UID:$POSTGRES_GID /var/run/postgresql
+
 ENV PGDATA=/var/lib/postgresql/data
 ENV PATH="/usr/lib/postgresql/$PG_MAJOR/bin:${PATH}"
 
