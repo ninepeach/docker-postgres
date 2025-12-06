@@ -1,0 +1,31 @@
+services:
+  pg-primary:
+    build: .
+    container_name: pg17-primary
+    environment:
+      ROLE: primary
+      POSTGRES_USER: stone
+      POSTGRES_PASSWORD: stonepass
+      POSTGRES_DB: appdb
+      SHARED_BUFFERS: 4GB
+      EFFECTIVE_CACHE_SIZE: 6GB
+    volumes:
+      - ./data-primary:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  pg-replica1:
+    build: .
+    container_name: pg17-replica1
+    environment:
+      ROLE: replica
+      PRIMARY_HOST: pg-primary
+      PRIMARY_PORT: 5432
+      REPLICATOR_USER: replicator
+      REPLICATOR_PASSWORD: rep-pass
+      SHARED_BUFFERS: 1GB
+      EFFECTIVE_CACHE_SIZE: 2GB
+    depends_on:
+      - pg-primary
+    volumes:
+      - ./data-replica1:/var/lib/postgresql/data

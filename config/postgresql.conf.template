@@ -1,0 +1,79 @@
+###############################################
+# CONNECTIONS & AUTH
+###############################################
+listen_addresses = '*'
+port = 5432
+max_connections = {{MAX_CONNECTIONS}}
+superuser_reserved_connections = 3
+unix_socket_directories = '/var/run/postgresql'
+
+password_encryption = scram-sha-256
+authentication_timeout = 1min
+
+
+###############################################
+# MEMORY SETTINGS
+###############################################
+shared_buffers = {{SHARED_BUFFERS}}
+effective_cache_size = {{EFFECTIVE_CACHE_SIZE}}
+work_mem = 16MB
+maintenance_work_mem = 512MB
+
+
+###############################################
+# TIMESCALEDB
+###############################################
+shared_preload_libraries = 'timescaledb'
+timescaledb.max_background_workers = 4
+
+
+###############################################
+# STORAGE / IO
+###############################################
+effective_io_concurrency   = 100
+maintenance_io_concurrency = 50
+
+
+###############################################
+# WAL SETTINGS
+###############################################
+wal_level = replica
+full_page_writes = on
+wal_compression = on
+wal_log_hints = on
+wal_keep_size = {{WAL_KEEP_SIZE}}
+max_wal_size = 2GB
+min_wal_size = 512MB
+
+
+###############################################
+# REPLICATION
+###############################################
+max_wal_senders = 10
+max_replication_slots = 10
+hot_standby = on
+
+
+###############################################
+# LOGGING
+###############################################
+logging_collector = on
+log_directory = 'log'
+log_filename  = 'postgresql-%Y-%m-%d-%H%M%S.log'
+log_file_mode = 0600
+log_rotation_age  = 1d
+log_rotation_size = 200MB
+
+
+###############################################
+# LOCALE
+###############################################
+datestyle = 'iso, ymd'
+timezone = 'UTC'
+
+
+###############################################
+# EXTRA
+###############################################
+cluster_name = '{{CLUSTER_NAME}}'
+include_dir = 'conf.d'
